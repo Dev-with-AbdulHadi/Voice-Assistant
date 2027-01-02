@@ -1,4 +1,5 @@
 import datetime
+import re
 import time
 import urllib.parse
 import webbrowser
@@ -60,13 +61,18 @@ def open_website(site_name: str):
 
 
 def search_web(query: str, platform: str = "google"):
+    query = query.strip()
+    prefix_pattern = r"^(?:search\s+youtube\s+for|search\s+google\s+for|search\s+for|for)\s+"
+    while re.match(prefix_pattern, query, flags=re.IGNORECASE):
+        query = re.sub(prefix_pattern, "", query, count=1, flags=re.IGNORECASE).strip()
+    query = re.sub(r"\s+on\s+(?:youtube|google)\s*$", "", query, flags=re.IGNORECASE).strip()
     encoded_query = urllib.parse.quote_plus(query)
 
     if platform == "youtube":
-        url = f"https://youtube.com{encoded_query}"
+        url = f"https://www.youtube.com/results?search_query={encoded_query}"
         speak(f"Searching YouTube for {query}")
     else:
-        url = f"https://google.com{encoded_query}"
+        url = f"https://www.google.com/search?q={encoded_query}"
         speak(f"Searching Google for {query}")
 
     print(f"Opening {url}")
@@ -120,12 +126,13 @@ if __name__ == "__main__":
             if len(words) > 1 and fuzz.ratio(first_word, "open") >= 75:
                 open_website(words[1])
 
-            elif len(words) > 1 and (fuzz.ratio(first_word, "search") >= 75 or fuzz.ratio(first_word, "google") >= 75):
-                query = words[1][4:] if words[1].startswith("for ") else words[1]
-                search_web(query, "google")
+            elif "youtube" in command or (len(words) > 1 and fuzz.ratio(first_word, "play") >= 75):
+                query = words[1] if len(words) > 1 and fuzz.ratio(first_word, "play") >= 75 else command
+                query = re.sub(r"\byoutube\b", "", query, flags=re.IGNORECASE).strip()
+                search_web(query, "youtube")
 
-            elif len(words) > 1 and (fuzz.ratio(first_word, "youtube") >= 75 or fuzz.ratio(first_word, "play") >= 75):
-                search_web(words[1], "youtube")
+            elif len(words) > 1 and (fuzz.ratio(first_word, "search") >= 75 or fuzz.ratio(first_word, "google") >= 75):
+                search_web(words[1], "google")
 
             else:
                 action = get_action(command)
