@@ -1,0 +1,25 @@
+CONFIDENCE_THRESHOLD = 75
+
+COMMANDS = {
+    "what time is it": "time",
+    "tell me the time": "time",
+    "time": "time",
+    "take a screenshot": "screenshot",
+    "screenshot": "screenshot",
+    "volume up": "volume_up",
+    "turn up the volume": "volume_up",
+    "volume down": "volume_down",
+    "turn down the volume": "volume_down",
+    "mute": "mute",
+    "unmute": "mute",
+    "pause": "play_pause",
+    "play": "play_pause",
+    "resume": "play_pause",
+    "next track": "next_track",
+    "skip song": "next_track",
+    "minimize all": "minimize",
+    "show desktop": "minimize",
+    "exit": "exit",
+    "quit": "exit",
+    "stop": "exit",
+}
